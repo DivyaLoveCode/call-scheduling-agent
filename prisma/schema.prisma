@@ -1,0 +1,88 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id            Int             @id @default(autoincrement())
+  username      String          @unique
+  email         String          @unique
+  password      String
+  role          String          @default("user") // ✅ Needed for admin/user distinction
+
+  settings      UserSettings?   @relation("UserToSettings")
+  scheduleLogs  ScheduleLog[]
+}
+
+model UserSettings {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique
+  apiUrl         String
+  authToken      String
+  assistantId    String   // selected one
+  assistants     Json     @default("[]")
+  phoneNumberId  String   // selected one
+  phoneNumbers   Json     @default("[]")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user           User     @relation("UserToSettings", fields: [userId], references: [id])
+}
+
+//model UserSettings {
+  //id             Int      @id @default(autoincrement())
+  //userId         Int      @unique
+  //apiUrl         String
+  //assistantId    String
+  //phoneNumberId  String
+  //authToken      String
+  //createdAt      DateTime @default(now())
+  //updatedAt      DateTime @updatedAt
+
+  // Match the relation name
+  //user           User     @relation("UserToSettings", fields: [userId], references: [id])
+//}
+
+model ScheduleLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  name       String
+  email      String
+  number     String
+  url        String
+  localTime  String
+  utcTime    DateTime
+  status     String              // Success / Failed  (unchanged)
+  callStatus String?  
+  scheduleLog  String?
+  responsePayload Json?   
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+model Customer {
+  id        Int      @id @default(autoincrement())
+  name      String   // This will store "Customer / Company Name"
+  contact   String
+  email     String
+  createdAt DateTime @default(now())
+}
+
+
+
+
